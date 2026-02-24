@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MY LINKS - ZIZO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="./user_16470348.png" type="image">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --bg-color: #050505;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            cursor: none; 
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--neon-purple);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 450px;
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(188, 19, 254, 0.15),
+                        inset 0 0 20px rgba(0, 243, 255, 0.05);
+            animation: containerEntry 1s ease-out;
+        }
+
+        @keyframes containerEntry {
+            from { opacity: 0; transform: translateY(50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 35px;
+        }
+
+        p.title {
+            color: #aaa;
+            font-size: 30px;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        p.title span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: dropIn 0.5s forwards ease-out;
+        }
+
+        @keyframes dropIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        p.title:hover span {
+            color: var(--neon-purple);
+            filter: drop-shadow(0 0 5px var(--neon-purple));
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .links-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .link-item {
+            opacity: 0;
+            transform: translateX(30px);
+            animation: slideIn 1.5s forwards;
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            text-decoration: none;
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .link-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .link-btn:hover::before {
+            left: 100%;
+        }
+
+        .link-btn i {
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            transition: all 0.3s ease;
+        }
+
+        /* ألوان التطبيقات المخصصة */
+        .btn-facebook { --brand-color: #1877F2; }
+        .btn-whatsapp { --brand-color: #25D366; }
+        .btn-instagram { --brand-color: #E1306C; }
+        .btn-linkedin { --brand-color: #0077B5; }
+        .btn-tiktok { --brand-color: #ff0050; }
+        .btn-youtube { --brand-color: #FF0000; }
+        .btn-github { --brand-color: #ffffff; }
+
+        /* تأثير الـ Hover المعتمد على لون التطبيق */
+        .link-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--brand-color);
+            box-shadow: 0 0 20px var(--brand-color);
+            color: var(--brand-color);
+        }
+
+        .link-btn:hover i {
+            transform: scale(1.2);
+            color: var(--brand-color);
+        }
+
+        @media screen and (max-width: 768px) {
+            .cursor-dot, .cursor-outline { display: none; } 
+            * { cursor: auto; }
+            .main-container { padding: 30px 20px; }
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div class="main-container">
+        
+        <h1>&lt; زٍيــزٍوٌ /&gt;</h1>
+        <p class="title">
+            <span>FRONTEND DEVOLPER</span>
+
+        </p>
+        
+        <ul class="links-list">
+            <li class="link-item" style="animation-delay: 0.7s;">
+                <a href="https://github.com/zeyadahmedsamir29" class="link-btn magnetic-btn btn-github" target="_blank">
+                    <i class="fab fa-github"></i>
+                    <span>GITHUB</span>
+                </a>
+            </li>
+            <li class="link-item" style="animation-delay: 0.4s;">
+                <a href="https://www.linkedin.com/in/zeyad-ahmed-03953a309?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" class="link-btn magnetic-btn btn-linkedin" target="_blank">
+                    <i class="fab fa-linkedin-in"></i>
+                    <span>LINKEDIN</span>
+                </a>
+            </li>
+            <li class="link-item" style="animation-delay: 0.1s;">
+                <a href="https://www.facebook.com/share/1CBTAPoXat/?mibextid=wwXIfr" class="link-btn magnetic-btn btn-facebook" target="_blank">
+                    <i class="fab fa-facebook-f"></i>
+                    <span>FACEBOOK</span>
+                </a>
+            </li>
+            
+            <li class="link-item" style="animation-delay: 0.2s;">
+                <a href="https://wa.link/9j7j47" class="link-btn magnetic-btn btn-whatsapp" target="_blank">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>WHATSAPP</span>
+                </a>
+            </li>
+
+            <li class="link-item" style="animation-delay: 0.3s;">
+                <a href="https://www.instagram.com/x.za.x_29?igsh=MTJjNnRxZmNsczl0ZQ%3D%3D&utm_source=qr" class="link-btn magnetic-btn btn-instagram" target="_blank">
+                    <i class="fab fa-instagram"></i>
+                    <span>INSTAGRAM</span>
+                </a>
+            </li>
+
+
+            <li class="link-item" style="animation-delay: 0.5s;">
+                <a href="https://www.tiktok.com/@x.za.x_29?_r=1&_t=ZS-92h7aI1q6su" class="link-btn magnetic-btn btn-tiktok" target="_blank">
+                    <i class="fab fa-tiktok"></i>
+                    <span>TIK TOK</span>
+                </a>
+            </li>
+
+            <li class="link-item" style="animation-delay: 0.6s;">
+                <a href="https://youtube.com/@zzzzzzozz?si=fkgdONIiqSJ7rFEz" class="link-btn magnetic-btn btn-youtube" target="_blank">
+                    <i class="fab fa-youtube"></i>
+                    <span>YOUTUBE</span>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+
+    <script>
+        //  Custom Cursor & Hover Effects
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const links = document.querySelectorAll('.link-btn');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 150, fill: "forwards" });
+        });
+
+        links.forEach(link => {
+            link.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '14px';
+                cursorOutline.style.height = '14px';
+                cursorOutline.style.backgroundColor = 'rgba(188, 19, 254, 0.2)';
+            });
+            link.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '30px';
+                cursorOutline.style.height = '30px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // 2. Magnetic Buttons Effect
+        const magneticButtons = document.querySelectorAll('.magnetic-btn');
+
+        magneticButtons.forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const position = btn.getBoundingClientRect();
+                const x = e.clientX - position.left - position.width / 2;
+                const y = e.clientY - position.top - position.height / 2;
+                
+                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = `translate(0px, 0px)`;
+                btn.style.transition = "transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+            });
+
+            btn.addEventListener('mouseenter', () => {
+                btn.style.transition = "none";
+            });
+        });
+
+        // ==========================================
+        // 3. Interactive Particles Background (Canvas)
+        // ==========================================
+        const canvas = document.getElementById("particle-canvas");
+        const ctx = canvas.getContext("2d");
+        
+        let particlesArray;
+        let mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+        
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.density = (Math.random() * 20) + 1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                
+                if (distance < mouse.radius) {
+                    this.x -= forceDirectionX * 3;
+                    this.y -= forceDirectionY * 3;
+                } else {
+                    if (this.x !== this.baseX) {
+                        let dx = this.x - this.baseX;
+                        this.x -= dx / 10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dy = this.y - this.baseY;
+                        this.y -= dy / 10;
+                    }
+                }
+
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            if(window.innerWidth < 768) numberOfParticles = numberOfParticles / 2;
+
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 2) - 1;
+                let directionY = (Math.random() * 2) - 1;
+                let color = Math.random() > 0.5 ? 'rgba(0, 243, 255, 0.5)' : 'rgba(188, 19, 254, 0.5)';
+                
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                                 + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 10000);
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${opacityValue * 0.2})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connectParticles();
+        }
+
+        initParticles();
+        animateParticles();
+    </script> 
+</body>
+</html>
