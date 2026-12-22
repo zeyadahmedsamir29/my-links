@@ -1,472 +1,177 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-bs-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MY LINKS - ZIZO</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="./user_16470348.png" type="image">
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-
-        :root {
-            --neon-blue: #00f3ff;
-            --neon-purple: #bc13fe;
-            --bg-color: #050505;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-            cursor: none; 
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: #fff;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
-            padding: 20px;
-        }
-
-        #particle-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .cursor-dot, .cursor-outline {
-            position: fixed;
-            top: 0;
-            left: 0;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-            z-index: 9999;
-            pointer-events: none;
-        }
-
-        .cursor-dot {
-            width: 8px;
-            height: 8px;
-            background-color: var(--neon-blue);
-            box-shadow: 0 0 10px var(--neon-blue);
-        }
-
-        .cursor-outline {
-            width: 40px;
-            height: 40px;
-            border: 2px solid var(--neon-purple);
-            transition: width 0.2s, height 0.2s, background-color 0.2s;
-        }
-
-        .main-container {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 450px;
-            background: rgba(10, 10, 10, 0.6);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(0, 243, 255, 0.2);
-            border-radius: 30px;
-            padding: 40px 30px;
-            text-align: center;
-            box-shadow: 0 0 40px rgba(188, 19, 254, 0.15),
-                        inset 0 0 20px rgba(0, 243, 255, 0.05);
-            animation: containerEntry 1s ease-out;
-        }
-
-        @keyframes containerEntry {
-            from { opacity: 0; transform: translateY(50px) scale(0.9); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        h1 {
-            font-size: 1.8rem;
-            font-weight: 900;
-            letter-spacing: 2px;
-            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 35px;
-        }
-
-        p.title {
-            color: #aaa;
-            font-size: 30px;
-            letter-spacing: 3px;
-            margin-bottom: 30px;
-            text-transform: uppercase;
-            transition: color 0.3s ease;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        p.title span {
-            display: inline-block;
-            opacity: 0;
-            transform: translateY(-20px);
-            animation: dropIn 0.5s forwards ease-out;
-        }
-
-        @keyframes dropIn {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        p.title:hover span {
-            color: var(--neon-purple);
-            filter: drop-shadow(0 0 5px var(--neon-purple));
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.7; }
-            100% { opacity: 1; }
-        }
-
-        .links-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .link-item {
-            opacity: 0;
-            transform: translateX(30px);
-            animation: slideIn 1.5s forwards;
-        }
-
-        @keyframes slideIn {
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .link-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            text-decoration: none;
-            color: #fff;
-            padding: 15px 25px;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 1.1rem;
-            font-weight: bold;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            transform-style: preserve-3d;
-            will-change: transform;
-        }
-
-        .link-btn::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            transition: left 0.5s;
-        }
-
-        .link-btn:hover::before {
-            left: 100%;
-        }
-
-        .link-btn i {
-            font-size: 1.5rem;
-            color: var(--neon-blue);
-            transition: all 0.3s ease;
-        }
-
-        /* ألوان التطبيقات المخصصة */
-        .btn-facebook { --brand-color: #1877F2; }
-        .btn-whatsapp { --brand-color: #25D366; }
-        .btn-instagram { --brand-color: #E1306C; }
-        .btn-linkedin { --brand-color: #0077B5; }
-        .btn-tiktok { --brand-color: #ff0050; }
-        .btn-youtube { --brand-color: #FF0000; }
-        .btn-github { --brand-color: #ffffff; }
-
-        /* تأثير الـ Hover المعتمد على لون التطبيق */
-        .link-btn:hover {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: var(--brand-color);
-            box-shadow: 0 0 20px var(--brand-color);
-            color: var(--brand-color);
-        }
-
-        .link-btn:hover i {
-            transform: scale(1.2);
-            color: var(--brand-color);
-        }
-
-        @media screen and (max-width: 768px) {
-            .cursor-dot, .cursor-outline { display: none; } 
-            * { cursor: auto; }
-            .main-container { padding: 30px 20px; }
-            h1 { font-size: 1.5rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY LINKS - ZIZO</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<style>
+:root{--neon-blue:#00f3ff;--neon-purple:#bc13fe}
+body{background:#050505;color:#fff;font-family:'Cairo',sans-serif;overflow-x:hidden}
+#particles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.panel{background:rgba(10,10,10,.65);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);border:1px solid rgba(0,243,255,.2);border-radius:30px;box-shadow:0 0 40px rgba(188,19,254,.15),inset 0 0 20px rgba(0,243,255,.05)}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:900;background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{color:#b5b5b5;font-size:clamp(1rem,4.5vw,1.5rem);letter-spacing:.12em}
+.link-item{animation:rise .5s var(--delay) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.link-btn,.share-btn{display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:56px;width:100%;border-radius:15px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:700;font-size:1.05rem;transition:border-color .3s,box-shadow .3s,color .3s,transform .25s}
+.link-btn i{font-size:1.5rem;color:var(--brand);transition:transform .3s}
+.link-btn:hover,.link-btn:focus-visible{color:var(--brand);border-color:var(--brand);box-shadow:0 0 20px var(--brand)}
+.link-btn:hover i{transform:scale(1.2)}
+.link-btn:active{transform:scale(.97)}
+.share-btn:hover{border-color:var(--neon-blue)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--neon-blue);outline-offset:3px}
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;border-radius:50%;pointer-events:none;z-index:9999;display:none;translate:-50% -50%}
+.cursor-dot{width:8px;height:8px;background:var(--neon-blue);box-shadow:0 0 10px var(--neon-blue)}
+.cursor-ring{width:36px;height:36px;border:2px solid var(--neon-purple);transition:width .2s,height .2s,left .12s ease-out,top .12s ease-out}
+.has-cursor,.has-cursor *{cursor:none}
+.has-cursor .cursor-dot,.has-cursor .cursor-ring{display:block}
+.has-cursor .cursor-ring.over{width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){.link-item{animation:none}*{transition:none!important}}
+</style>
 </head>
 <body>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="cursor-dot"></div><div class="cursor-ring"></div>
 
-    <canvas id="particle-canvas"></canvas>
-
-    <div class="cursor-dot"></div>
-    <div class="cursor-outline"></div>
-
-    <div class="main-container">
-        
-        <h1>&lt; زٍيــزٍوٌ /&gt;</h1>
-        <p class="title">
-            <span>FRONTEND DEVEOLPER</span>
-
-        </p>
-        
-        <ul class="links-list">
-            <li class="link-item" style="animation-delay: 0.7s;">
-                <a href="https://github.com/zeyadahmedsamir29" class="link-btn magnetic-btn btn-github" target="_blank">
-                    <i class="fab fa-github"></i>
-                    <span>GITHUB</span>
-                </a>
-            </li>
-            <li class="link-item" style="animation-delay: 0.4s;">
-                <a href="https://www.linkedin.com/in/zeyad-ahmed-03953a309?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" class="link-btn magnetic-btn btn-linkedin" target="_blank">
-                    <i class="fab fa-linkedin-in"></i>
-                    <span>LINKEDIN</span>
-                </a>
-            </li>
-            <li class="link-item" style="animation-delay: 0.1s;">
-                <a href="https://www.facebook.com/share/1CBTAPoXat/?mibextid=wwXIfr" class="link-btn magnetic-btn btn-facebook" target="_blank">
-                    <i class="fab fa-facebook-f"></i>
-                    <span>FACEBOOK</span>
-                </a>
-            </li>
-            
-            <li class="link-item" style="animation-delay: 0.2s;">
-                <a href="https://wa.link/9j7j47" class="link-btn magnetic-btn btn-whatsapp" target="_blank">
-                    <i class="fab fa-whatsapp"></i>
-                    <span>WHATSAPP</span>
-                </a>
-            </li>
-
-            <li class="link-item" style="animation-delay: 0.3s;">
-                <a href="https://www.instagram.com/x.za.x_29?igsh=MTJjNnRxZmNsczl0ZQ%3D%3D&utm_source=qr" class="link-btn magnetic-btn btn-instagram" target="_blank">
-                    <i class="fab fa-instagram"></i>
-                    <span>INSTAGRAM</span>
-                </a>
-            </li>
-
-
-            <li class="link-item" style="animation-delay: 0.5s;">
-                <a href="https://www.tiktok.com/@x.za.x_29?_r=1&_t=ZS-92h7aI1q6su" class="link-btn magnetic-btn btn-tiktok" target="_blank">
-                    <i class="fab fa-tiktok"></i>
-                    <span>TIK TOK</span>
-                </a>
-            </li>
-
-            <li class="link-item" style="animation-delay: 0.6s;">
-                <a href="https://youtube.com/@zzzzzzozz?si=fkgdONIiqSJ7rFEz" class="link-btn magnetic-btn btn-youtube" target="_blank">
-                    <i class="fab fa-youtube"></i>
-                    <span>YOUTUBE</span>
-                </a>
-            </li>
-
+<main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+  <div class="row justify-content-center w-100">
+    <div class="col-12 col-sm-10 col-md-10 col-lg-8 col-xl-6">
+      <div class="panel text-center p-3 p-sm-4 p-md-5">
+        <h1 class="mb-2" dir="ltr">&lt; زٍيــزٍوٌ /&gt;</h1>
+        <p class="role mb-4" dir="ltr">FRONTEND DEVELOPER</p>
+        <ul class="row g-3 list-unstyled p-0 mb-4">
+        <li class="col-12 col-md-6 link-item" style="--brand:#ffffff;--delay:0.00s">
+          <a class="link-btn" href="https://github.com/zeyadahmedsamir29" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github" aria-hidden="true"></i><span>GitHub</span>
+          </a>
+        </li>
+        <li class="col-12 col-md-6 link-item" style="--brand:#2a9fd6;--delay:0.08s">
+          <a class="link-btn" href="https://www.linkedin.com/in/zeyad-ahmed-03953a309?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-linkedin-in" aria-hidden="true"></i><span>LinkedIn</span>
+          </a>
+        </li>
+        <li class="col-12 col-md-6 link-item" style="--brand:#25D366;--delay:0.16s">
+          <a class="link-btn" href="https://wa.link/9j7j47" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span>
+          </a>
+        </li>
+        <li class="col-12 col-md-6 link-item" style="--brand:#E1306C;--delay:0.24s">
+          <a class="link-btn" href="https://www.instagram.com/x.za.x_29?igsh=MTJjNnRxZmNsczl0ZQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-instagram" aria-hidden="true"></i><span>Instagram</span>
+          </a>
+        </li>
+        <li class="col-12 col-md-6 link-item" style="--brand:#1877F2;--delay:0.32s">
+          <a class="link-btn" href="https://www.facebook.com/share/1CBTAPoXat/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-facebook-f" aria-hidden="true"></i><span>Facebook</span>
+          </a>
+        </li>
+        <li class="col-12 col-md-6 link-item" style="--brand:#ff0050;--delay:0.40s">
+          <a class="link-btn" href="https://www.tiktok.com/@x.za.x_29?_r=1&_t=ZS-92h7aI1q6su" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-tiktok" aria-hidden="true"></i><span>TikTok</span>
+          </a>
+        </li>
+        <li class="col-12 link-item" style="--brand:#ff3333;--delay:0.48s">
+          <a class="link-btn" href="https://youtube.com/@zzzzzzozz?si=fkgdONIiqSJ7rFEz" target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-youtube" aria-hidden="true"></i><span>YouTube</span>
+          </a>
+        </li>
         </ul>
+        <button type="button" class="share-btn" id="share">
+          <i class="fas fa-share-nodes" aria-hidden="true"></i><span aria-live="polite">Share this page</span>
+        </button>
+      </div>
     </div>
+  </div>
+</main>
 
-    <script>
-        //  Custom Cursor & Hover Effects
-        const cursorDot = document.querySelector('.cursor-dot');
-        const cursorOutline = document.querySelector('.cursor-outline');
-        const links = document.querySelectorAll('.link-btn');
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-        window.addEventListener('mousemove', (e) => {
-            const posX = e.clientX;
-            const posY = e.clientY;
+// Share, or copy the address where sharing isn't supported
+const share = document.getElementById('share'), label = share.querySelector('span');
+share.addEventListener('click', async () => {
+  try {
+    if (navigator.share) return await navigator.share({ title: document.title, url: location.href });
+    await navigator.clipboard.writeText(location.href);
+    label.textContent = 'Link copied';
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    label.textContent = 'Copy the link from the address bar';
+  }
+  setTimeout(() => label.textContent = 'Share this page', 2500);
+});
 
-            cursorDot.style.left = `${posX}px`;
-            cursorDot.style.top = `${posY}px`;
+// Custom cursor and magnetic buttons (mouse only)
+if (desktop && !calm) {
+  const dot = document.querySelector('.cursor-dot'), ring = document.querySelector('.cursor-ring');
+  addEventListener('mousemove', e => {
+    document.documentElement.classList.add('has-cursor');
+    for (const el of [dot, ring]) { el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px'; }
+  });
+  document.querySelectorAll('.link-btn, .share-btn').forEach(btn => {
+    btn.addEventListener('mouseenter', () => ring.classList.add('over'));
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .08}px, ${(e.clientY - r.top - r.height / 2) * .2}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { ring.classList.remove('over'); btn.style.transform = ''; });
+  });
+}
 
-            cursorOutline.animate({
-                left: `${posX}px`,
-                top: `${posY}px`
-            }, { duration: 150, fill: "forwards" });
-        });
+// Particle background
+const canvas = document.getElementById('particles'), ctx = canvas.getContext('2d');
+const mouse = { x: -999, y: -999 };
+let dots = [], w = 0, h = 0;
 
-        links.forEach(link => {
-            link.addEventListener('mouseenter', () => {
-                cursorOutline.style.width = '14px';
-                cursorOutline.style.height = '14px';
-                cursorOutline.style.backgroundColor = 'rgba(188, 19, 254, 0.2)';
-            });
-            link.addEventListener('mouseleave', () => {
-                cursorOutline.style.width = '30px';
-                cursorOutline.style.height = '30px';
-                cursorOutline.style.backgroundColor = 'transparent';
-            });
-        });
+function setup() {
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  w = innerWidth; h = innerHeight;
+  canvas.width = w * ratio; canvas.height = h * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  dots = Array.from({ length: Math.min(Math.round(w * h / 12000), 110) }, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    vx: Math.random() - .5, vy: Math.random() - .5,
+    r: Math.random() * 2 + 1,
+    c: Math.random() > .5 ? 'rgba(0,243,255,.6)' : 'rgba(188,19,254,.6)'
+  }));
+}
 
-        // 2. Magnetic Buttons Effect
-        const magneticButtons = document.querySelectorAll('.magnetic-btn');
+function frame() {
+  ctx.clearRect(0, 0, w, h);
+  dots.forEach((p, i) => {
+    if (!calm) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+      if (d > 0 && d < 130) { p.x += (p.x - mouse.x) / d * 2; p.y += (p.y - mouse.y) / d * 2; }
+    }
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    for (let j = i + 1; j < dots.length; j++) {
+      const q = dots[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < 120) {
+        ctx.strokeStyle = `rgba(255,255,255,${(1 - d / 120) * .2})`;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+      }
+    }
+  });
+  if (!calm) requestAnimationFrame(frame);
+}
 
-        magneticButtons.forEach(btn => {
-            btn.addEventListener('mousemove', (e) => {
-                const position = btn.getBoundingClientRect();
-                const x = e.clientX - position.left - position.width / 2;
-                const y = e.clientY - position.top - position.height / 2;
-                
-                btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
-            });
-
-            btn.addEventListener('mouseleave', () => {
-                btn.style.transform = `translate(0px, 0px)`;
-                btn.style.transition = "transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
-            });
-
-            btn.addEventListener('mouseenter', () => {
-                btn.style.transition = "none";
-            });
-        });
-
-        // ==========================================
-        // 3. Interactive Particles Background (Canvas)
-        // ==========================================
-        const canvas = document.getElementById("particle-canvas");
-        const ctx = canvas.getContext("2d");
-        
-        let particlesArray;
-        let mouse = { x: null, y: null, radius: 150 };
-
-        window.addEventListener('mousemove', (event) => {
-            mouse.x = event.x;
-            mouse.y = event.y;
-        });
-        
-        window.addEventListener('mouseout', () => {
-            mouse.x = null;
-            mouse.y = null;
-        });
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        class Particle {
-            constructor(x, y, directionX, directionY, size, color) {
-                this.x = x;
-                this.y = y;
-                this.directionX = directionX;
-                this.directionY = directionY;
-                this.size = size;
-                this.color = color;
-                this.baseX = this.x;
-                this.baseY = this.y;
-                this.density = (Math.random() * 20) + 1;
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-                ctx.fillStyle = this.color;
-                ctx.fill();
-            }
-            update() {
-                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
-                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
-
-                let dx = mouse.x - this.x;
-                let dy = mouse.y - this.y;
-                let distance = Math.sqrt(dx * dx + dy * dy);
-                let forceDirectionX = dx / distance;
-                let forceDirectionY = dy / distance;
-                
-                if (distance < mouse.radius) {
-                    this.x -= forceDirectionX * 3;
-                    this.y -= forceDirectionY * 3;
-                } else {
-                    if (this.x !== this.baseX) {
-                        let dx = this.x - this.baseX;
-                        this.x -= dx / 10;
-                    }
-                    if (this.y !== this.baseY) {
-                        let dy = this.y - this.baseY;
-                        this.y -= dy / 10;
-                    }
-                }
-
-                this.x += this.directionX;
-                this.y += this.directionY;
-                this.draw();
-            }
-        }
-
-        function initParticles() {
-            particlesArray = [];
-            let numberOfParticles = (canvas.height * canvas.width) / 9000;
-            if(window.innerWidth < 768) numberOfParticles = numberOfParticles / 2;
-
-            for (let i = 0; i < numberOfParticles; i++) {
-                let size = (Math.random() * 2) + 1;
-                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
-                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
-                let directionX = (Math.random() * 2) - 1;
-                let directionY = (Math.random() * 2) - 1;
-                let color = Math.random() > 0.5 ? 'rgba(0, 243, 255, 0.5)' : 'rgba(188, 19, 254, 0.5)';
-                
-                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
-            }
-        }
-
-        function connectParticles() {
-            let opacityValue = 1;
-            for (let a = 0; a < particlesArray.length; a++) {
-                for (let b = a; b < particlesArray.length; b++) {
-                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
-                                 + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
-                    
-                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
-                        opacityValue = 1 - (distance / 10000);
-                        ctx.strokeStyle = `rgba(255, 255, 255, ${opacityValue * 0.2})`;
-                        ctx.lineWidth = 1;
-                        ctx.beginPath();
-                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
-                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-        }
-
-        function animateParticles() {
-            requestAnimationFrame(animateParticles);
-            ctx.clearRect(0, 0, innerWidth, innerHeight);
-            
-            for (let i = 0; i < particlesArray.length; i++) {
-                particlesArray[i].update();
-            }
-            connectParticles();
-        }
-
-        initParticles();
-        animateParticles();
-    </script> 
+if (desktop) {
+  addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('mouseleave', () => mouse.x = mouse.y = -999);
+}
+// Rebuild only when the width changes, so the phone address bar doesn't reset the dots
+addEventListener('resize', () => { if (innerWidth !== w || Math.abs(innerHeight - h) > 150) { setup(); if (calm) frame(); } });
+setup();
+frame();
+</script>
 </body>
-
 </html>
